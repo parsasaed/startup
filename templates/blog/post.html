@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load blog-tag %}
+{% block content %}
+
+        <div class="container-fluid bg-primary py-5 bg-header" style="margin-bottom: 90px;">
+            <div class="row py-5">
+                <div class="col-12 pt-lg-5 mt-lg-5 text-center">
+                    <h1 class="display-4 text-white animated zoomIn">Blog Detail</h1>
+                    <a href="" class="h5 text-white">Home</a>
+                    <i class="far fa-circle text-white px-2"></i>
+                    <a href="" class="h5 text-white">Blog Detail</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Navbar End -->
+
+
+    <!-- Full Screen Search Start -->
+    <div class="modal fade" id="searchModal" tabindex="-1">
+        <div class="modal-dialog modal-fullscreen">
+            <div class="modal-content" style="background: rgba(9, 30, 62, .7);">
+                <div class="modal-header border-0">
+                    <button type="button" class="btn bg-white btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body d-flex align-items-center justify-content-center">
+                    <div class="input-group" style="max-width: 600px;">
+                        <input type="text" class="form-control bg-transparent border-primary p-3" placeholder="Type search keyword">
+                        <button class="btn btn-primary px-4"><i class="bi bi-search"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Full Screen Search End -->
+
+
+    <!-- Blog Start -->
+    <div class="container-fluid py-5 wow fadeInUp" data-wow-delay="0.1s">
+        <div class="container py-5">
+            <div class="row g-5">
+                <div class="col-lg-8">
+                    <!-- Blog Detail Start -->
+                    <div class="mb-5">
+                        <img class="img-fluid w-100 rounded mb-5" src="{{post.image.url}}" alt="">
+                        <h1 class="mb-4">Diam dolor est labore duo ipsum clita sed et lorem tempor duo</h1>
+                        <p>{{post.content}}</p>
+                       
+                        
+                    </div>
+                    <!-- Blog Detail End -->
+    
+                    <!-- Comment List Start -->
+                    <div class="mb-5">
+                        <div class="section-title section-title-sm position-relative pb-3 mb-4">
+                            <h3 class="mb-0">{{comments|length}}comments</h3>
+                        </div>
+                        {% for comment in comments %}
+                        <div class="d-flex mb-4">
+                            <img src="{%static 'img/user.jpg'%}" class="img-fluid rounded" style="width: 45px; height: 45px;">
+                            <div class="ps-3">
+                                <h6><a href="">{{comment.name}}</a> <small><i>{{comment.created_at}}</i></small></h6>
+                                <p>{{comment.message}}</p>
+                               
+                                 
+                             </div>        
+                             
+                          
+                        </div>
+                         {% empty %}
+                                <p>No comments</p>
+                         {% endfor %}
+                        
+                        
+                    </div>
+                    <!-- Comment List End -->
+    
+                    <!-- Comment Form Start -->
+                    <div class="bg-light rounded p-5">
+                        <div class="section-title section-title-sm position-relative pb-3 mb-4">
+                            <h3 class="mb-0">Leave A Comment</h3>
+                        </div>
+                        <form action="{% url 'blog:post' post_id=post.id %}" method="post">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-12 col-sm-6">
+                                    <input type="hidden" name="post" value="{{post.id}}" class="form-control bg-white border-0" placeholder="Your Name" style="height: 55px;">
+                                </div>
+                                {% if request.user.is_authenticated %}
+                                <div class="col-12 col-sm-6">
+                                    <input type="hidden" name="name" value="{{request.user}}" class="form-control bg-white border-0" placeholder="Your Name" style="height: 55px;">
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <input type="hidden" name="email" value="{{request.user.email}}" class="form-control bg-white border-0" placeholder="Your Name" style="height: 55px;">
+                                </div>
+                                {% else %}
+                                <div class="col-12 col-sm-6">
+                                    <input type="text" name="name" class="form-control bg-white border-0" placeholder="Your Name" style="height: 55px;">
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <input type="email" name="email" class="form-control bg-white border-0" placeholder="Your Email" style="height: 55px;">
+                                </div>
+                                {% endif %}
+                                <div class="col-12">
+                                    <input type="text" name= "website" class="form-control bg-white border-0" placeholder="Website" style="height: 55px;">
+                                </div>
+                                <div class="col-12">
+                                    <textarea  name="message" class="form-control  bg-white border-0" rows="5" placeholder="Comment"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <button class="btn btn-primary w-100 py-3" type="submit">Leave Your Comment</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <!-- Comment Form End -->
+                </div>
+    
+                <!-- Sidebar Start -->
+                <div class="col-lg-4">
+                    <!-- Search Form Start -->
+                    <div class="mb-5 wow slideInUp" data-wow-delay="0.1s">
+                        
+                        <div class="input-group">
+                        <form action="{% url 'blog:search' %}" method="get">
+                             <input type="text" class="form-control p-3" placeholder="Keyword" name="s">
+                            <button class="btn btn-primary px-4"><i class="bi bi-search"></i></button>
+                        </div>
+                        </form>
+                    </div>
+                    <!-- Search Form End -->
+    
+                    <!-- Category Start -->
+                    {% category %}
+                    <!-- Category End -->
+    
+                    <!-- Recent Post Start -->
+                    {% recent_post %}
+                    <!-- Recent Post End -->
+    
+                    <!-- Image Start -->
+                    <div class="mb-5 wow slideInUp" data-wow-delay="0.1s">
+                        <img src="{{post.image.url}}" alt="" class="img-fluid rounded">
+                    </div>
+                    <!-- Image End -->
+    
+                    <!-- Tags Start -->
+                    <div class="mb-5 wow slideInUp" data-wow-delay="0.1s">
+                        <div class="section-title section-title-sm position-relative pb-3 mb-4">
+                            <h3 class="mb-0">Tag Cloud</h3>
+                        </div>
+                        <div class="d-flex flex-wrap m-n1">
+                            {% for tag in post.tags.all %}
+                            <a href="{% url 'blog:tag' tag_name=tag.name %}" class="btn btn-light m-1">{{tag.name}}</a>
+                            {% endfor %}
+                            
+                        </div>
+                    </div>
+                    <!-- Tags End -->
+    
+                    <!-- Plain Text Start -->
+                    {% include 'blog/plain-text.html' %}
+                    <!-- Plain Text End -->
+                </div>
+                <!-- Sidebar End -->
+            </div>
+        </div>
+    </div>
+    <!-- Blog End -->
+
+
+    <!-- Vendor Start -->
+    <div class="container-fluid py-5 wow fadeInUp" data-wow-delay="0.1s">
+        <div class="container py-5 mb-5">
+            <div class="bg-white">
+                <div class="owl-carousel vendor-carousel">
+                    <img src="{%static 'img/vendor-1.jpg'%}" alt="">
+                    <img src="{%static 'img/vendor-2.jpg'%}" alt="">
+                    <img src="{%static 'img/vendor-3.jpg'%}" alt="">
+                    <img src="{%static 'img/vendor-4.jpg'%}" alt="">
+                    <img src="{%static 'img/vendor-5.jpg'%}" alt="">
+                    <img src="{%static 'img/vendor-6.jpg'%}" alt="">
+                    <img src="{%static 'img/vendor-7.jpg'%}" alt="">
+                    <img src="{%static 'img/vendor-8.jpg'%}" alt="">
+                    <img src="{%static 'img/vendor-9.jpg'%}" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Vendor End -->
+    
+
+
+{% endblock %}
